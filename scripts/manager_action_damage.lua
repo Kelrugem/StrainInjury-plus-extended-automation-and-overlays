@@ -2204,7 +2204,7 @@ function applyDamage(rSource, rTarget, bSecret, sRollType, sDamage, nTotal, bImm
 			table.insert(rDamageOutput.tNotifications, "[NOT WOUNDED]");
 		-- END
 		else
-			-- CALCULATE HEAL AMOUNTS
+			-- CALCULATE HEAL AMOUNTS, KEL adding injury
 			local nInjuryHealAmount = math.min(nHealAmount, nInjury);
             nInjury = nInjury - nInjuryHealAmount;
 
@@ -2219,6 +2219,7 @@ function applyDamage(rSource, rTarget, bSecret, sRollType, sDamage, nTotal, bImm
 				rDamageOutput.sVal = "0";
 			end
 		end
+		--END
 
 	-- Regeneration
 	-- KEL replacing nonlethal (only important for 3.5e, in Pathfinder stype="regen" not possible
