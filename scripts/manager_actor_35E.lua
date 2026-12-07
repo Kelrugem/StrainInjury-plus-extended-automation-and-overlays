@@ -3,9 +3,16 @@
 -- attribution and copyright information.
 --
 
+local _fnOrigRest;
+
 function onInit()
 	GameManager.setFunction("onActorGetHealthStatus", getWoundPercent);
 	ActorManager35E.getWoundPercent = ActorManagerKel.getWoundPercent;
+	
+	_fnOrigRest = GameManager.getFunction("onActorRest");
+	GameManager.setFunction("onActorRest", rest);
+
+	EffectManager.setConditionalCheck("NODEX", onNoDexTagCheck);
 end
 
 -- NOTE: Always default to using CT node as primary to make sure 
@@ -97,6 +104,41 @@ function getWoundPercent(rActor, bNonLethalUncons)
 end
 -- END
 -- KEL Remark: getPCSheetWoundColor is thus also adjusted for StrainInjury; but colour can't be always correct because of lack of bNonLethalUncons (see function above; needed for incoming damage stuff and applying stable effect etc.)
+
+--
+--	REST
+--
+
+function rest(rActor, sRestType)
+	if not _fnOrigRest(rActor, sRestType) then
+		return false;
+	end
+
+	if sRestType == "short" then
+		SpellManagerKel.resetShortSpells(rActor);
+	end
+	return true;
+end
+
+--
+--	MISC
+--
+
+function onNoDexTagCheck(rActor, _, tCheckData, tEffectData)
+	for _,s in ipairs(DataCommonKel.tnodex) do
+		local tData = {
+			rTarget = tCheckData and tCheckData.rCondTarget,
+			tEffectsIgnore = UtilityManager.copyDeep(tCheckData.tEffectsIgnore) or {};
+			bIgnoreExpire = true,
+			tParent = tCheckData,
+		};
+		table.insert(tData.tEffectsIgnore, tEffectData.node);
+		if EffectManager.hasText(rActor, s, tData) then
+			return true;
+		end
+	end
+	return false;
+end
 
 -- BMOS's feat search etc., see also CharManager hasFeat and hasTrait
 -- function hasSpecialAbility(rActor, sSearchStringIni, bFeat, bTrait, bSpecialAbility)
